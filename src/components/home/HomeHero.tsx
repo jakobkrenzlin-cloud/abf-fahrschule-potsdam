@@ -1,10 +1,12 @@
 import React from 'react';
 import { ArrowRight, BookOpen, Clock, ShieldCheck } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import OfferFlyer from '@/components/OfferFlyer';
+import flyerAsset from '@/assets/pkw-winter-flyer-2027.jpeg.asset.json';
 import { Stars } from '@/components/lp/SocialProof';
 import { GOOGLE_REVIEWS_URL, RATING_VALUE, REVIEW_COUNT } from '@/components/lp/constants';
-import { OFFER } from '@/config/offer';
-import { HOME_FORM_ID, PKW_GRUNDBETRAG, PKW_GRUNDBETRAG_VORHER } from './homeContent';
+import { HOME_FORM_ID } from './homeContent';
+
+const flyerUrl = import.meta.env.DEV ? `https://abf-fahrschule.de${flyerAsset.url}` : flyerAsset.url;
 
 const scrollToId = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -40,6 +42,9 @@ const HomeHero: React.FC = () => (
         <h1 className="mt-2 text-[2rem] font-extrabold leading-[1.1] tracking-tight text-brand-dark md:text-5xl lg:text-[3.4rem]">
           Deine Fahrschule in Potsdam-Babelsberg
         </h1>
+        <div className="mt-5 lg:hidden">
+          <OfferFlyer assetUrl={flyerUrl} loading="eager" />
+        </div>
         <p className="mt-4 max-w-xl text-lg leading-relaxed text-ink/75">
           Auto, Automatik, Motorrad und B196 bei Fahrlehrern, die ruhig erklären. Theorie in einer Woche, die
           Fahrstunden planen wir gemeinsam mit dir.
@@ -72,40 +77,10 @@ const HomeHero: React.FC = () => (
           ))}
         </ul>
 
-        <Link
-          to="/anmeldung"
-          className="group mt-6 flex max-w-xl items-center justify-between gap-4 rounded-2xl border border-black/[0.07] bg-white p-4 shadow-card transition-shadow hover:shadow-elevated"
-        >
-          <span className="min-w-0">
-            <span className="block text-xs font-bold uppercase tracking-wide text-brand-strong">
-              {OFFER.label} Klasse B
-              {OFFER.pkwValidUntilLabel ? ` · bis ${OFFER.pkwValidUntilLabel}` : ''}
-            </span>
-            <span className="mt-1 block text-[15px] leading-snug text-ink">
-              Grundbetrag <strong className="text-brand-dark">{PKW_GRUNDBETRAG}</strong> statt{' '}
-              <s className="text-ink/55">{PKW_GRUNDBETRAG_VORHER}</s>, Erste-Hilfe-Kurs inklusive, bei B197 10
-              Schaltstunden für 0 €
-            </span>
-          </span>
-          <ArrowRight
-            className="h-5 w-5 shrink-0 text-brand-strong transition-transform group-hover:translate-x-0.5"
-            aria-hidden="true"
-          />
-        </Link>
       </div>
 
-      <div className="min-w-0">
-        <img
-          src="/lovable-uploads/942a3ff6-c3ad-407e-8bda-5cd7d40335d8-960.webp"
-          srcSet="/lovable-uploads/942a3ff6-c3ad-407e-8bda-5cd7d40335d8-480.webp 480w, /lovable-uploads/942a3ff6-c3ad-407e-8bda-5cd7d40335d8-960.webp 960w"
-          sizes="(min-width: 1024px) 45vw, 100vw"
-          alt="Die ABF Fahrschule im Weberpark in Potsdam-Babelsberg"
-          width={960}
-          height={720}
-          className="aspect-[16/10] w-full rounded-2xl object-cover shadow-elevated lg:aspect-[4/3]"
-          loading="eager"
-          decoding="async"
-        />
+      <div className="hidden min-w-0 lg:block">
+        <OfferFlyer assetUrl={flyerUrl} loading="eager" className="max-w-[400px]" />
       </div>
     </div>
   </section>

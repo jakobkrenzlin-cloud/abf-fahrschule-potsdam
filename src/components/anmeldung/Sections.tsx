@@ -31,7 +31,8 @@ import { callPhone, openWhatsApp } from '@/lib/tracking';
 import { OFFER, OFFER_COPY, PKW_SAVINGS_NOTE } from '@/config/offer';
 import { PRICES_B, priceOf } from '@/data/prices';
 import { REFORM_FACTS, REFORM_STAND } from '@/config/reform';
-import flyerAsset from '@/assets/pkw-winter-angebot.jpg.asset.json';
+import flyerAsset from '@/assets/pkw-winter-flyer-2027.jpeg.asset.json';
+import OfferFlyer from '@/components/OfferFlyer';
 import {
   B197_VORTEIL,
   FORM_ID,
@@ -42,8 +43,6 @@ import {
   REVIEWS,
   scrollToForm,
   SCHALTSTUNDEN_VORHER,
-  SONDERFAHRTEN,
-  SONDERFAHRTEN_ANZAHL,
   STEPS,
   TRACKING_SOURCE,
   WHATSAPP_TEXT,
@@ -51,14 +50,7 @@ import {
 
 const flyerUrl = import.meta.env.DEV ? `https://abf-fahrschule.de${flyerAsset.url}` : flyerAsset.url;
 
-const euroToNumber = (s: string) => Number.parseFloat(s.replace(/[^\d,]/g, '').replace(',', '.'));
-const formatEuro = (n: number) =>
-  `${n.toLocaleString('de-DE', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })} €`;
-
-const PREIS_FAHRSTUNDE = priceOf(PRICES_B, 'Übungsstunde');
-const PREIS_SONDERFAHRT = priceOf(PRICES_B, 'Besondere Ausbildungsfahrt Überland');
 const PREIS_PRAXISPRUEFUNG = priceOf(PRICES_B, 'Vorstellung zur praktischen Prüfung');
-const SONDERFAHRTEN_SUMME = formatEuro(SONDERFAHRTEN_ANZAHL * euroToNumber(PREIS_SONDERFAHRT));
 
 const whatsappHref = `${WHATSAPP_BASE}?text=${encodeURIComponent(WHATSAPP_TEXT)}`;
 
@@ -94,10 +86,10 @@ export const KostenSection: React.FC = () => (
         id="kosten-heading"
         eyebrow="Preise"
         title="Was dein Führerschein kostet"
-        intro="Das fragt sich jeder zuerst. Hier steht offen, was fest ist, was der Gesetzgeber vorschreibt und was von dir abhängt."
+        intro="Dein Winter-Angebot auf einen Blick. Alle weiteren Entgelte findest du in der ausklappbaren Tabelle."
       />
 
-      <div className="mt-8 grid gap-4 md:grid-cols-3">
+      <div className="mt-8 grid items-start gap-6 md:grid-cols-2">
         <Reveal>
           <article className="flex h-full flex-col rounded-2xl border border-black/[0.07] bg-surface p-6">
             <p className="text-xs font-bold uppercase tracking-wider text-success">Fest</p>
@@ -123,47 +115,7 @@ export const KostenSection: React.FC = () => (
         </Reveal>
 
         <Reveal delay={80}>
-          <article className="flex h-full flex-col rounded-2xl border border-black/[0.07] bg-surface p-6">
-            <p className="text-xs font-bold uppercase tracking-wider text-brand-strong">Vorgeschrieben</p>
-            <h3 className="mt-1 text-h3 text-brand-dark">{SONDERFAHRTEN_ANZAHL} Sonderfahrten</h3>
-            <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
-              <span className="text-4xl font-extrabold text-brand-dark">{PREIS_SONDERFAHRT}</span>
-              <span className="text-ink/55">je 45 Min.</span>
-            </p>
-            <ul className="mt-4 space-y-2">
-              {SONDERFAHRTEN.map((f) => (
-                <li key={f.label} className="flex items-center justify-between gap-3 text-[15px] text-ink">
-                  <span>{f.label}</span>
-                  <span className="font-semibold text-brand-dark">{f.count} ×</span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-4 text-sm leading-relaxed text-ink/65">
-              Zusammen {SONDERFAHRTEN_SUMME}. Diese Fahrten schreibt der Gesetzgeber für Klasse B vor, bei jeder Fahrschule.
-            </p>
-          </article>
-        </Reveal>
-
-        <Reveal delay={160}>
-          <article className="flex h-full flex-col rounded-2xl border border-black/[0.07] bg-surface p-6">
-            <p className="text-xs font-bold uppercase tracking-wider text-warning">Hängt von dir ab</p>
-            <h3 className="mt-1 text-h3 text-brand-dark">Deine Übungsstunden</h3>
-            <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
-              <span className="text-4xl font-extrabold text-brand-dark">{PREIS_FAHRSTUNDE}</span>
-              <span className="text-ink/55">je 45 Min.</span>
-            </p>
-            <p className="mt-4 text-[15px] leading-relaxed text-ink">
-              Wie viele du brauchst, ist sehr unterschiedlich. Im Beratungsgespräch schätzen wir das ehrlich mit dir ab und
-              rechnen dir deinen Gesamtpreis aus.
-            </p>
-            <button
-              type="button"
-              onClick={scrollToForm}
-              className="mt-auto inline-flex min-h-[44px] items-center gap-1.5 pt-4 text-sm font-semibold text-brand-strong hover:underline"
-            >
-              Gesamtpreis ausrechnen lassen <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </article>
+          <OfferFlyer assetUrl={flyerUrl} />
         </Reveal>
       </div>
 
@@ -182,7 +134,7 @@ export const KostenSection: React.FC = () => (
       </Reveal>
 
       <p className="mt-5 text-[15px] leading-relaxed text-ink/75">
-        Außerdem kommen die Vorstellung zur praktischen Prüfung ({PREIS_PRAXISPRUEFUNG}), die Lern-App und die amtlichen
+        Weitere Übungsstunden und Sonderfahrten, die Vorstellung zur praktischen Prüfung ({PREIS_PRAXISPRUEFUNG}), die Lern-App und die amtlichen
         Gebühren hinzu (TÜV/DEKRA, Führerscheinstelle, Sehtest, Passfoto).
       </p>
 

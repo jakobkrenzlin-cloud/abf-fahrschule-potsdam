@@ -324,7 +324,7 @@ const BeratungForm: React.FC<BeratungFormProps> = ({
 
         <p className="flex items-start justify-center gap-1.5 text-center text-xs leading-relaxed text-ink/60">
           <ShieldCheck className="mt-px h-4 w-4 shrink-0 text-success" aria-hidden="true" />
-          <span>Keine Anmeldung, keine Vorkasse. Wir melden uns werktags innerhalb von 24 Stunden.</span>
+          <span>Keine Anmeldung. Wir melden uns werktags innerhalb von 24 Stunden.</span>
         </p>
       </form>
 

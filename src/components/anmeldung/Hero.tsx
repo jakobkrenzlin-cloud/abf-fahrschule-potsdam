@@ -1,10 +1,13 @@
 import React from 'react';
-import { ArrowDown, Check, Info, MapPin } from 'lucide-react';
+import { ArrowDown, Info, MapPin } from 'lucide-react';
 import { Stars } from '@/components/lp/SocialProof';
 import { ADDRESS_LINE, RATING_VALUE, REVIEW_COUNT } from '@/components/lp/constants';
-import { OFFER } from '@/config/offer';
+import OfferFlyer from '@/components/OfferFlyer';
+import flyerAsset from '@/assets/pkw-winter-flyer-2027.jpeg.asset.json';
 import BeratungForm from './BeratungForm';
-import { GRUNDBETRAG, GRUNDBETRAG_VORHER, GUELTIG_BIS, HERO_ID } from './content';
+import { HERO_ID } from './content';
+
+const flyerUrl = import.meta.env.DEV ? `https://abf-fahrschule.de${flyerAsset.url}` : flyerAsset.url;
 
 const scrollTo = (id: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
   const el = document.getElementById(id);
@@ -40,30 +43,8 @@ const Hero: React.FC = () => (
           Klasse B, Automatik und BF17 in Babelsberg. Lass dich erst kostenlos beraten und entscheide dann in Ruhe.
         </p>
 
-        <div className="mt-6 max-w-xl rounded-2xl border border-black/[0.07] bg-white p-5 shadow-card">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="rounded-full bg-brand/10 px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-brand-strong">
-              {OFFER.label}
-            </span>
-            {GUELTIG_BIS && <span className="text-sm text-ink/65">bei Anmeldung bis {GUELTIG_BIS}</span>}
-          </div>
-          <div className="mt-3 flex flex-wrap items-baseline gap-x-3">
-            <span className="text-sm font-semibold text-ink/70">Grundbetrag</span>
-            <span className="text-4xl font-extrabold leading-none text-brand-dark">{GRUNDBETRAG}</span>
-            <span className="text-base text-ink/55">
-              statt <s>{GRUNDBETRAG_VORHER}</s>
-            </span>
-          </div>
-          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-            {['Erste-Hilfe-Kurs inklusive', 'B197: 10 Schaltstunden für 0 €', 'Theorie in einer Woche', 'Keine Vorkasse'].map(
-              (item) => (
-                <li key={item} className="flex items-start gap-2 text-[15px] leading-snug text-ink">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
-                  {item}
-                </li>
-              ),
-            )}
-          </ul>
+        <div className="mt-6 max-w-xl">
+          <OfferFlyer assetUrl={flyerUrl} loading="eager" />
           <a
             href="#kosten"
             onClick={scrollTo('kosten')}

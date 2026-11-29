@@ -1,3 +1,4 @@
 - Landingpage-Formular-Variante (A/B) wird zentral über BOOKING_MODE in src/config/booking.ts und useFormVariant() gesteuert; LeadForm kapselt die Terminwahl in einer Error Boundary mit Fallback aufs klassische Formular – so bleibt die Lead-Erfassung auch bei Fehlern intakt.
 - Keep current offer amounts, benefits, metadata copy and optional deadline in src/config/offer.ts; price tables, React structured data and offer banners consume it so offer changes remain consistent. Static index.html and public/llms.txt must be synchronized explicitly because crawlers read them without React.
 - LpHero direct contact is opt-in; each landingpage shares its WhatsApp pretext and tracking source with LeadForm and reuses callPhone/openWhatsApp so existing click conversions stay consistent.
+- Reuse OfferFlyer with an optional asset URL and loading priority for page-specific flyers so disclosures and image behavior remain consistent without replacing other pages' assets.

@@ -115,9 +115,4 @@ export const FAQS: Faq[] = [
     answer:
       'Ja. Im Beratungsgespräch schauen wir gemeinsam, was du schon geschafft hast und wie es bei uns für dich weitergeht.',
   },
-  {
-    question: 'Muss ich vorab etwas zahlen?',
-    answer:
-      'Nein. Die Beratung kostet nichts, und auch bei der Anmeldung gibt es keine Vorkasse.',
-  },
 ];

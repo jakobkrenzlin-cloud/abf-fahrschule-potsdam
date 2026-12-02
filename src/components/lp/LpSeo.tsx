@@ -1,13 +1,8 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { OFFER } from '@/config/offer';
-import {
-  LOGO_URL,
-  PHONE_RAW,
-  REVIEW_COUNT,
-  SITE_URL,
-  type Faq,
-} from './constants';
+import { BUSINESS_SCHEMA } from '@/config/business';
+import { SITE_URL, type Faq } from './constants';
 
 interface LpSeoProps {
   title: string;
@@ -18,31 +13,7 @@ interface LpSeoProps {
 
 const localBusiness = {
   '@context': 'https://schema.org',
-  '@type': ['DrivingSchool', 'LocalBusiness'],
-  '@id': `${SITE_URL}/#drivingschool`,
-  name: 'ABF Fahrschule Potsdam',
-  url: SITE_URL,
-  telephone: PHONE_RAW,
-  email: 'potsdam@fahrschuleabf.de',
-  image: `${SITE_URL}${LOGO_URL}`,
-  logo: `${SITE_URL}${LOGO_URL}`,
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: 'Tuchmacherstraße 45b',
-    addressLocality: 'Potsdam',
-    postalCode: '14482',
-    addressRegion: 'Brandenburg',
-    addressCountry: 'DE',
-  },
-  geo: { '@type': 'GeoCoordinates', latitude: 52.3906, longitude: 13.0645 },
-  openingHoursSpecification: [
-    {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-      opens: '12:00',
-      closes: '18:00',
-    },
-  ],
+  ...BUSINESS_SCHEMA,
   areaServed: [
     { '@type': 'City', name: 'Potsdam' },
     { '@type': 'Place', name: 'Potsdam-Babelsberg' },
@@ -50,13 +21,6 @@ const localBusiness = {
     { '@type': 'City', name: 'Teltow' },
     { '@type': 'City', name: 'Kleinmachnow' },
   ],
-  priceRange: '€€',
-  aggregateRating: {
-    '@type': 'AggregateRating',
-    ratingValue: '5.0',
-    bestRating: '5',
-    reviewCount: String(REVIEW_COUNT),
-  },
 };
 
 

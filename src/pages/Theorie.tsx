@@ -7,6 +7,7 @@ import { BookOpen, Smartphone, CheckCircle, Calendar } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { SITE_URL } from '@/components/lp/constants';
+import { BUSINESS_SCHEMA } from '@/config/business';
 const Theorie = () => {
   return <>
       <Helmet>
@@ -20,18 +21,7 @@ const Theorie = () => {
           "@type": "Course",
           "name": "Theorieunterricht Führerschein Klasse B",
           "description": "Kompletter Theorieunterricht für Führerschein Klasse B mit digitaler LernApp",
-          "provider": {
-            "@type": "LocalBusiness",
-            "name": "ABF Bildungszentrum und Fahrschule GmbH",
-            "address": {
-              "@type": "PostalAddress",
-              "streetAddress": "Weber Park, Tuchmacherstraße 45 B",
-              "addressLocality": "Potsdam",
-              "postalCode": "14482",
-              "addressCountry": "DE"
-            },
-            "telephone": "+49-331-9679-5854"
-          },
+          "provider": BUSINESS_SCHEMA,
           "courseMode": "blended",
           "educationalLevel": "Beginner"
         })}
@@ -71,7 +61,7 @@ const Theorie = () => {
                   <CheckCircle className="text-primary" size={32} />
                 </div>
                 <h3 className="font-bold text-foreground text-xl mb-2">Prüfung</h3>
-                <p className="text-muted-foreground text-sm">Vorstellung zur Theorieprüfung zusätzlich</p>
+                <p className="text-muted-foreground text-sm">Vorstellung zur Theorieprüfung im Grundbetrag enthalten</p>
               </div>
             </div>
             <div className="text-center pt-6 border-t border-border">
@@ -139,7 +129,7 @@ const Theorie = () => {
                   <div>
                     <h3 className="text-xl font-semibold text-foreground mb-2">Anmeldung zur Theorieprüfung</h3>
                     <p className="text-muted-foreground">
-                      Sobald du bereit bist, melden wir dich zur theoretischen Prüfung beim TÜV an. Die Vorstellung erfolgt zusätzlich.
+                      Sobald du bereit bist, melden wir dich zur theoretischen Prüfung beim TÜV an. Die Vorstellung zur Theorieprüfung ist im Grundbetrag enthalten.
                     </p>
                   </div>
                 </div>

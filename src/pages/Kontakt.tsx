@@ -7,6 +7,7 @@ import { Phone, Mail, MapPin, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { SITE_URL } from '@/components/lp/constants';
+import { BUSINESS_SCHEMA } from '@/config/business';
 const Kontakt = () => {
   return <>
       <Helmet>
@@ -15,35 +16,7 @@ const Kontakt = () => {
         <meta name="keywords" content="Fahrschule Potsdam Kontakt, ABF Fahrschule Babelsberg, Fahrschule Weber Park, Fahrschule Potsdam Adresse" />
         <link rel="canonical" href={`${SITE_URL}/kontakt`} />
         <script type="application/ld+json">
-          {JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "LocalBusiness",
-          "name": "ABF Bildungszentrum und Fahrschule GmbH",
-          "image": "https://www.abf-fahrschule.de/abf-logo.png",
-          "address": {
-            "@type": "PostalAddress",
-            "streetAddress": "Weber Park, Tuchmacherstraße 45 B",
-            "addressLocality": "Potsdam",
-            "addressRegion": "Brandenburg",
-            "postalCode": "14482",
-            "addressCountry": "DE"
-          },
-          "geo": {
-            "@type": "GeoCoordinates",
-            "latitude": 52.3935,
-            "longitude": 13.0967
-          },
-          "telephone": "+49-331-9679-5854",
-          "email": "potsdam@fahrschuleabf.de",
-          "url": "https://www.abf-fahrschule.de",
-          "openingHoursSpecification": [{
-            "@type": "OpeningHoursSpecification",
-            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-            "opens": "12:00",
-            "closes": "18:00"
-          }],
-          "priceRange": "€€"
-        })}
+          {JSON.stringify({ '@context': 'https://schema.org', ...BUSINESS_SCHEMA })}
         </script>
       </Helmet>
       <div className="min-h-screen bg-gradient-to-b from-background to-secondary/5">

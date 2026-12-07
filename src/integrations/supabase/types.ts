@@ -34,6 +34,7 @@ export type Database = {
           utm_source: string | null
           wbraid: string | null
         }
+        ComputedFields: never
         Insert: {
           ausbildungsphase?: string | null
           created_at?: string
@@ -81,6 +82,7 @@ export type Database = {
           id: string
           reason: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           day: string
@@ -108,6 +110,7 @@ export type Database = {
           utm_source: string | null
           wbraid: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at: string
           gbraid?: string | null
@@ -159,6 +162,7 @@ export type Database = {
           utm_source: string | null
           wbraid: string | null
         }
+        ComputedFields: never
         Insert: {
           appointment_start?: string | null
           appointment_status?: string | null
@@ -218,6 +222,7 @@ export type Database = {
           request_count: number
           window_start: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           endpoint: string
@@ -243,6 +248,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -262,8 +268,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      cleanup_expired_rate_limits: { Args: never; Returns: undefined }
-      get_blocked_days: { Args: never; Returns: string[] }
+      cleanup_expired_rate_limits: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      get_blocked_days: { Args: Record<PropertyKey, never>; Returns: string[] }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

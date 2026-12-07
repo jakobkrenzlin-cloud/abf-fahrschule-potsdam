@@ -9,7 +9,7 @@ export const MAPS_URL =
   'https://www.google.com/maps/dir/?api=1&destination=ABF+Fahrschule+Tuchmacherstra%C3%9Fe+45b+14482+Potsdam';
 export const GOOGLE_REVIEWS_URL = 'https://maps.google.com/?q=ABF+Fahrschule+Potsdam';
 export const RATING_VALUE = '5,0';
-export const REVIEW_COUNT = 42; // Stand Google-Profil 02.12.2026, bei Änderung anpassen
+export const REVIEW_COUNT = 43; // Stand laut Betreiber 07.12.2026, bei Änderung anpassen
 export const SITE_URL = 'https://abf-fahrschule.de';
 export const LOGO_URL = '/images/abf-logo-hell.png'; // zugeschnitten aus /lovable-uploads/043122ac-…png
 

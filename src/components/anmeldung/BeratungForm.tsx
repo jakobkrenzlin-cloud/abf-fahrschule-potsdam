@@ -5,7 +5,8 @@ import { useToast } from '@/hooks/use-toast';
 import { leadSchema, postLead } from '@/components/lp/LeadForm';
 import { getAttribution, callPhone, openWhatsApp } from '@/lib/tracking';
 import { phCapture } from '@/lib/formVariant';
-import { PHONE_RAW, WHATSAPP_BASE } from '@/components/lp/constants';
+import { GOOGLE_REVIEWS_URL, PHONE_RAW, RATING_VALUE, REVIEW_COUNT, WHATSAPP_BASE } from '@/components/lp/constants';
+import { Stars } from '@/components/lp/SocialProof';
 import { CLASS_OPTIONS, FORM_ID, LP_VERSION, SOURCE, START_OPTIONS, TRACKING_SOURCE, WHATSAPP_TEXT } from './content';
 
 type Errors = { name?: string; phone?: string; consent?: string };
@@ -27,6 +28,7 @@ export interface BeratungFormProps {
   eyebrow?: string;
   title?: string;
   intro?: string;
+  showRating?: boolean;
 }
 
 /**
@@ -46,6 +48,7 @@ const BeratungForm: React.FC<BeratungFormProps> = ({
   eyebrow = 'Kostenlos und unverbindlich',
   title = 'Lass dich beraten',
   intro = 'Wir rufen dich an, beantworten deine Fragen und rechnen dir deinen Preis aus. Ob du dich anmeldest, entscheidest du danach.',
+  showRating = false,
 }) => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -321,6 +324,18 @@ const BeratungForm: React.FC<BeratungFormProps> = ({
             'Kostenlos beraten lassen'
           )}
         </button>
+
+        {showRating && (
+          <a
+            href={GOOGLE_REVIEWS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-lg py-1 text-center text-xs font-semibold text-brand-dark underline-offset-4 hover:underline sm:text-sm"
+          >
+            <Stars className="h-3.5 w-3.5" />
+            <span>{RATING_VALUE} Sterne · {REVIEW_COUNT} Google-Bewertungen</span>
+          </a>
+        )}
 
         <p className="flex items-start justify-center gap-1.5 text-center text-xs leading-relaxed text-ink/60">
           <ShieldCheck className="mt-px h-4 w-4 shrink-0 text-success" aria-hidden="true" />

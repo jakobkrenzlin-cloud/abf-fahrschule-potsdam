@@ -1,7 +1,6 @@
 import React from 'react';
 import { ArrowDown, Info, MapPin } from 'lucide-react';
-import { Stars } from '@/components/lp/SocialProof';
-import { ADDRESS_LINE, RATING_VALUE, REVIEW_COUNT } from '@/components/lp/constants';
+import { ADDRESS_LINE } from '@/components/lp/constants';
 import OfferFlyer from '@/components/OfferFlyer';
 import flyerAsset from '@/assets/pkw-winter-flyer-2027.jpeg.asset.json';
 import BeratungForm from './BeratungForm';
@@ -24,19 +23,7 @@ const Hero: React.FC = () => (
     />
     <div className="container-page relative grid grid-cols-1 items-start gap-8 pb-12 pt-6 md:pt-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:pb-20">
       <div className="min-w-0">
-        <a
-          href="https://maps.google.com/?q=ABF+Fahrschule+Potsdam"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-full border border-black/[0.07] bg-white px-3 py-1.5 shadow-card"
-        >
-          <Stars className="h-4 w-4" />
-          <span className="text-sm font-semibold text-brand-dark">
-            {RATING_VALUE} · {REVIEW_COUNT} Google-Bewertungen
-          </span>
-        </a>
-
-        <h1 className="mt-5 text-[1.9rem] font-extrabold leading-[1.12] tracking-tight text-brand-dark [hyphens:manual] [overflow-wrap:normal] md:text-5xl lg:text-[3.25rem]">
+        <h1 className="text-[1.9rem] font-extrabold leading-[1.12] tracking-tight text-brand-dark [hyphens:manual] [overflow-wrap:normal] md:text-5xl lg:text-[3.25rem]">
           Führerschein in Potsdam – mit Fahrlehrern, die ruhig erklären
         </h1>
         <p className="mt-4 max-w-xl text-lg leading-relaxed text-ink/75">
@@ -73,7 +60,7 @@ const Hero: React.FC = () => (
       </div>
 
       <div className="min-w-0">
-        <BeratungForm />
+        <BeratungForm showRating />
       </div>
     </div>
   </section>

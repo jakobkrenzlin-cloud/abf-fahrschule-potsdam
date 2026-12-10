@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Menu, X, Phone, MessageCircle } from 'lucide-react';
+import { Menu, X, Phone } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { PHONE_DISPLAY, PHONE_RAW, LOGO_URL, WHATSAPP_BASE } from '@/components/lp/constants';
-import { openWhatsApp } from '@/lib/tracking';
-import { HOME_WHATSAPP_TEXT } from '@/components/home/homeContent';
+import { PHONE_DISPLAY, PHONE_RAW, LOGO_URL } from '@/components/lp/constants';
+import { callPhone } from '@/lib/tracking';
 
 interface HeaderProps {
   /** 'lp' = schlanker Modus für die Anzeigen-Landingpages (ohne Navigation) */
@@ -82,24 +81,11 @@ const Header: React.FC<HeaderProps> = ({ variant = 'full', onCtaClick, ctaLabel 
           </nav>
         )}
 
-        <div className="flex items-center gap-1 sm:gap-2 md:gap-4">
-          {/* Auf den Anzeigen-Landingpages am Handy sichtbar: viele Besucher suchen direkt Telefon oder WhatsApp
-              (Analyse 10.12.2026). Den Anruf-Klick meldet der globale tel:-Listener in initTracking(),
-              deshalb hier kein callPhone mehr. Vorher zählte ein Tipp hier in beiden Varianten doppelt als
-              „Anruf-Klick (Website)“; ab dieser Änderung einmal, mit dem Seitenpfad als Quelle statt 'header'. */}
-          {isLp && (
-            <button
-              type="button"
-              onClick={() => openWhatsApp(`${WHATSAPP_BASE}?text=${encodeURIComponent(HOME_WHATSAPP_TEXT)}`, 'header')}
-              className="flex items-center justify-center min-h-[44px] min-w-[44px] text-success hover:opacity-80 transition-opacity sm:hidden"
-              aria-label="Per WhatsApp schreiben"
-            >
-              <MessageCircle className="w-6 h-6" aria-hidden="true" />
-            </button>
-          )}
+        <div className="flex items-center gap-2 md:gap-4">
           <a
             href={`tel:${PHONE_RAW}`}
-            className={`${isLp ? 'flex' : 'hidden sm:flex'} items-center justify-center gap-2 min-h-[44px] min-w-[44px] px-2 text-small font-semibold text-brand-dark hover:text-brand-strong transition-colors`}
+            onClick={() => callPhone(PHONE_RAW, 'header')}
+            className="hidden sm:flex items-center gap-2 min-h-[44px] px-2 text-small font-semibold text-brand-dark hover:text-brand-strong transition-colors"
             aria-label={`Anrufen unter ${PHONE_DISPLAY}`}
           >
             <Phone className="w-5 h-5" aria-hidden="true" />
@@ -107,9 +93,12 @@ const Header: React.FC<HeaderProps> = ({ variant = 'full', onCtaClick, ctaLabel 
           </a>
 
           <Button type="button" onClick={handleCta} size="sm" className="text-white whitespace-nowrap max-[359px]:px-2.5 max-[359px]:text-[13px]">
-            {/* Auf den Landingpages am Handy immer kurz, damit WhatsApp und Telefon daneben Platz haben. */}
-            <span className="sm:hidden">{isLp || !ctaLabel ? 'Beratung' : ctaLabel}</span>
-            <span className="hidden sm:inline">{ctaLabel ?? 'Beratung anfragen'}</span>
+            {ctaLabel ?? (
+              <>
+                <span className="sm:hidden">Beratung</span>
+                <span className="hidden sm:inline">Beratung anfragen</span>
+              </>
+            )}
           </Button>
 
           {!isLp && (

@@ -60,7 +60,7 @@ const Hero: React.FC = () => (
       </div>
 
       <div className="min-w-0">
-        <BeratungForm showRating showFacts />
+        <BeratungForm showRating />
       </div>
     </div>
   </section>

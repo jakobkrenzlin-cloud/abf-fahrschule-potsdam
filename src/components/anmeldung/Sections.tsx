@@ -134,27 +134,9 @@ export const KostenSection: React.FC = () => (
       </Reveal>
 
       <p className="mt-5 text-[15px] leading-relaxed text-ink/75">
-        Hinzu kommen weitere Übungsstunden und Sonderfahrten, die Vorstellung zur praktischen Prüfung ({PREIS_PRAXISPRUEFUNG}), die Lern-App
-        und die amtlichen Gebühren (TÜV/DEKRA, Führerscheinstelle, Sehtest, Passfoto).
+        Weitere Übungsstunden und Sonderfahrten, die Vorstellung zur praktischen Prüfung ({PREIS_PRAXISPRUEFUNG}), die Lern-App und die amtlichen
+        Gebühren hinzu (TÜV/DEKRA, Führerscheinstelle, Sehtest, Passfoto).
       </p>
-
-      {/* Zurück zum Formular: Viele lesen erst die Kosten und kommen sonst nicht mehr nach oben (Analyse 10.12.2026). */}
-      <div className="mt-5 flex flex-col gap-4 rounded-2xl border border-brand/25 bg-brand/[0.06] p-5 md:flex-row md:items-center md:justify-between md:p-6">
-        <div>
-          <p className="text-lg font-bold leading-snug text-brand-dark md:text-xl">Deinen Gesamtpreis rechnen wir dir aus</p>
-          <p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-ink/75">
-            Wie viele Übungsstunden du brauchst, ist sehr unterschiedlich. Im Beratungsgespräch schätzen wir das mit dir
-            ab. Die Beratung kostet nichts, und es gibt keine Vorkasse.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={scrollToForm}
-          className="min-h-[52px] shrink-0 rounded-xl bg-brand-strong px-6 font-bold text-white transition-colors hover:bg-brand-strong/90"
-        >
-          Kostenlos beraten lassen
-        </button>
-      </div>
 
       <details className="group mt-5 rounded-2xl border border-black/[0.08]">
         <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold text-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand [&::-webkit-details-marker]:hidden">

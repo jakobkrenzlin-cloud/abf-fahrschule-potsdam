@@ -6,8 +6,12 @@ import { OFFER, PKW_OFFER_SAVINGS, formatOfferPrice } from '@/config/offer';
 import type { Faq, Review } from '@/components/lp/constants';
 import { PRICES_B, priceOf } from '@/data/prices';
 
-/** Versionskennung für PostHog, um alte und neue Seite vergleichen zu können. */
-export const LP_VERSION = 'beratung-2026-11';
+/**
+ * Versionskennung für PostHog, um alte und neue Seite vergleichen zu können.
+ * beratung-2026-11: neue /anmeldung ab 17.11.2026.
+ * beratung-2026-12: Kurzantworten am Formular, Preis-CTA, Telefon/WhatsApp im Kopf (Analyse 10.12.2026).
+ */
+export const LP_VERSION = 'beratung-2026-12';
 
 export const FORM_ID = 'beratung';
 export const HERO_ID = 'hero-pkw';
@@ -31,6 +35,27 @@ export const SONDERFAHRTEN = [
   { label: 'Dämmerung/Dunkelheit', count: 3 },
 ] as const;
 export const SONDERFAHRTEN_ANZAHL = SONDERFAHRTEN.reduce((s, f) => s + f.count, 0);
+
+/**
+ * Kurzantworten direkt unter dem Absenden-Knopf. Grund (Analyse 10.12.2026, analysen/2026-12-10-funnel-engpass.md):
+ * Viele füllen das Formular aus und scrollen dann zu Kosten, Vorkasse und Reform, statt abzuschicken.
+ * Wortlaut aus den FAQ unten, der FAQ der Startseite (Vorkasse) und src/config/reform.ts.
+ * Nach jeder Bundesratssitzung zusammen mit reform.ts und der Reform-FAQ prüfen.
+ */
+export const FORM_FACTS = [
+  {
+    label: 'Was kommt zum Grundbetrag dazu?',
+    text: `Die ${SONDERFAHRTEN_ANZAHL} vorgeschriebenen Sonderfahrten zu je ${priceOf(PRICES_B, 'Besondere Ausbildungsfahrt Überland')}, deine Übungsstunden zu je ${priceOf(PRICES_B, 'Übungsstunde')} (45 Min.), die Vorstellung zur praktischen Prüfung (${priceOf(PRICES_B, 'Vorstellung zur praktischen Prüfung')}), die Lern-App und die amtlichen Gebühren. Deinen Gesamtpreis rechnen wir dir im Gespräch aus.`,
+  },
+  {
+    label: 'Muss ich vorab etwas zahlen?',
+    text: 'Nein. Die Beratung kostet nichts, und auch bei der Anmeldung gibt es keine Vorkasse.',
+  },
+  {
+    label: 'Lohnt es sich, auf die Reform zu warten?',
+    text: 'Nach heutigem Stand ist nicht belegt, dass Warten günstiger wird. Das Gesetz tritt zum größten Teil am 1. Juli 2027 in Kraft, eine Ersparnis für den Führerschein nennt es nicht.',
+  },
+] as const;
 
 export const WHATSAPP_TEXT =
   'Hallo, ich interessiere mich für den Führerschein Klasse B und das Winter-Angebot. Könnt ihr mich beraten?';

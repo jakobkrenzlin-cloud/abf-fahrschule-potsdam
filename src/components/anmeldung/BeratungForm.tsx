@@ -7,7 +7,16 @@ import { getAttribution, callPhone, openWhatsApp } from '@/lib/tracking';
 import { phCapture } from '@/lib/formVariant';
 import { GOOGLE_REVIEWS_URL, PHONE_RAW, RATING_VALUE, REVIEW_COUNT, WHATSAPP_BASE } from '@/components/lp/constants';
 import { Stars } from '@/components/lp/SocialProof';
-import { CLASS_OPTIONS, FORM_ID, LP_VERSION, SOURCE, START_OPTIONS, TRACKING_SOURCE, WHATSAPP_TEXT } from './content';
+import {
+  CLASS_OPTIONS,
+  FORM_FACTS,
+  FORM_ID,
+  LP_VERSION,
+  SOURCE,
+  START_OPTIONS,
+  TRACKING_SOURCE,
+  WHATSAPP_TEXT,
+} from './content';
 
 type Errors = { name?: string; phone?: string; consent?: string };
 
@@ -29,6 +38,8 @@ export interface BeratungFormProps {
   title?: string;
   intro?: string;
   showRating?: boolean;
+  /** Kurzantworten zu Zusatzkosten, Vorkasse und Reform unter dem Absenden-Knopf (nur /anmeldung). */
+  showFacts?: boolean;
 }
 
 /**
@@ -49,6 +60,7 @@ const BeratungForm: React.FC<BeratungFormProps> = ({
   title = 'Lass dich beraten',
   intro = 'Wir rufen dich an, beantworten deine Fragen und rechnen dir deinen Preis aus. Ob du dich anmeldest, entscheidest du danach.',
   showRating = false,
+  showFacts = false,
 }) => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -121,8 +133,19 @@ const BeratungForm: React.FC<BeratungFormProps> = ({
         message: start ? `Startwunsch: ${start}` : undefined,
         form_variant: FORM_VARIANT,
         ...getAttribution(),
-      });
-      if (!res.ok) throw new Error(res.error || 'Submission failed');
+      }).catch(() => ({ ok: false, status: 0, error: 'network' }));
+      if (!res.ok) {
+        // Fehlgeschlagenes Absenden messbar machen. Nur Status und feste Kategorie, nie den Server-Fehlertext
+        // (der könnte Eingaben enthalten). Status 0 = keine Verbindung.
+        phCapture('lead_form_error', {
+          form_variant: FORM_VARIANT,
+          lp_version: lpVersion,
+          status: res.status,
+          kategorie:
+            res.status === 0 ? 'netzwerk' : res.status === 400 ? 'pruefung' : res.status === 429 ? 'zu_viele' : 'server',
+        });
+        throw new Error(res.error || 'Submission failed');
+      }
 
       const w = window as unknown as { dataLayer?: unknown[] };
       w.dataLayer = w.dataLayer || [];
@@ -342,6 +365,17 @@ const BeratungForm: React.FC<BeratungFormProps> = ({
           <span>Keine Anmeldung. Wir melden uns werktags innerhalb von 24 Stunden.</span>
         </p>
       </form>
+
+      {showFacts && (
+        <dl className="mt-5 space-y-3 rounded-xl bg-surface px-4 py-4 text-[13px] leading-relaxed text-ink/75">
+          {FORM_FACTS.map((f) => (
+            <div key={f.label}>
+              <dt className="font-semibold text-brand-dark">{f.label}</dt>
+              <dd className="mt-0.5">{f.text}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
 
       <div className="mt-5 border-t border-black/[0.07] pt-4">
         <p className="text-center text-sm font-medium text-ink/70">Lieber direkt schreiben oder anrufen?</p>

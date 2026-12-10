@@ -7,8 +7,7 @@
 // - Stand 22.11.2026: Bundesrat hat dem Gesetz am 20.11.2026 zugestimmt (BundesratKOMPAKT 1070, TOP 62).
 // - Nächste Prüfung: Bundesratssitzung 18.12.2026 (Verordnung?) und Verkündung im Bundesgesetzblatt.
 //   Dann REFORM_STAND und die betroffenen Sätze anpassen. Alle Seiten lesen von hier, /reform hat zusätzlich
-//   eigene FAQ-Texte in src/pages/Reform.tsx. Eigene Reform-Sätze stehen außerdem in
-//   src/components/anmeldung/content.ts (FAQ „Soll ich … warten?“ und FORM_FACTS unter dem Formular).
+//   eigene FAQ-Texte in src/pages/Reform.tsx.
 // - Nicht schreiben: „gilt ab …“ für Theorie und Sonderfahrten, „Führerschein wird um X € billiger“,
 //   „Online-Theorie ab Januar 2027“, „Bestehensquoten öffentlich“. Keine Eurobeträge zur Ersparnis.
 

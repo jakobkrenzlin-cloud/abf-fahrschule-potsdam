@@ -10,6 +10,7 @@ import { phCapture, type FormVariant, type SubmitVariant } from '@/lib/formVaria
 import { dayShortDate, dayShortWeekday, formatLong, formatShort, localDay, localTime } from '@/lib/appointmentFormat';
 import { PHONE_RAW, WHATSAPP_BASE } from './constants';
 import { OFFER, withOfferDate } from '@/config/offer';
+import { withFormTestSource, type FormTestVariant } from '@/lib/formTest';
 
 export const leadSchema = z.object({
   name: z.string().trim().min(2, 'Bitte gib deinen Namen ein (mind. 2 Zeichen).').max(100),
@@ -52,6 +53,8 @@ interface LeadFormProps {
   offerLine?: string;
   /** Optionales Label für Tage innerhalb der Angebotsfrist */
   offerTag?: string;
+  /** Nur gesetzt, wenn der A/B-Test läuft (nur klassisches Formular): Kennung an der Quelle, form_test an den Ereignissen */
+  formTest?: FormTestVariant;
 }
 
 type Errors = { name?: string; phone?: string; email?: string };
@@ -87,6 +90,11 @@ function useValidate() {
       f.setErrors(fieldErrors);
       return false;
     }
+    // Gleiche Regel wie die Edge Function submit-lead, sonst lehnt der Server die Anfrage ab (HTTP 400)
+    if (!/^[+]?[0-9\s()-]{6,30}$/.test(f.phone.trim())) {
+      f.setErrors({ phone: 'Bitte nur Ziffern, Leerzeichen, + oder Klammern eingeben.' });
+      return false;
+    }
     f.setErrors({});
     if (!f.consent) {
       toast({
@@ -111,11 +119,12 @@ export async function postLead(payload: Record<string, unknown>): Promise<{ ok: 
   return { ok: false, status: response.status, error: data?.error };
 }
 
-function trackSubmitted(source: string, formVariant: SubmitVariant, hasAppointment: boolean) {
+function trackSubmitted(source: string, formVariant: SubmitVariant, hasAppointment: boolean, formTest?: FormTestVariant) {
   const w = window as unknown as { dataLayer?: unknown[] };
   w.dataLayer = w.dataLayer || [];
-  w.dataLayer.push({ event: 'lead_submitted', form_type: source, form_variant: formVariant, has_appointment: hasAppointment });
-  phCapture('lead_form_submitted', { form_variant: formVariant, has_appointment: hasAppointment });
+  const testProps = formTest ? { form_test: formTest } : {};
+  w.dataLayer.push({ event: 'lead_submitted', form_type: source, form_variant: formVariant, has_appointment: hasAppointment, ...testProps });
+  phCapture('lead_form_submitted', { form_variant: formVariant, has_appointment: hasAppointment, ...testProps });
 }
 
 const ContactFields: React.FC<{
@@ -126,13 +135,14 @@ const ContactFields: React.FC<{
   onLicenseClassChange: (v: string) => void;
   withStart: boolean;
   consentText: string;
-}> = ({ id, f, classOptions, licenseClass, onLicenseClassChange, withStart, consentText }) => (
+  onStart?: (field: string) => void;
+}> = ({ id, f, classOptions, licenseClass, onLicenseClassChange, withStart, consentText, onStart }) => (
   <>
     <div>
       <label htmlFor={`${id}-name`} className="block text-sm font-medium text-white mb-1.5">Name</label>
       <input
         id={`${id}-name`} name="name" type="text" autoComplete="name" required
-        value={f.name} onChange={(e) => f.setName(e.target.value)} className={inputClass}
+        value={f.name} onFocus={() => onStart?.('name')} onChange={(e) => f.setName(e.target.value)} className={inputClass}
         placeholder="Dein Name" aria-invalid={!!f.errors.name}
         aria-describedby={f.errors.name ? `${id}-name-error` : undefined}
       />
@@ -143,7 +153,7 @@ const ContactFields: React.FC<{
       <label htmlFor={`${id}-phone`} className="block text-sm font-medium text-white mb-1.5">Telefonnummer</label>
       <input
         id={`${id}-phone`} name="phone" type="tel" inputMode="tel" autoComplete="tel" required
-        value={f.phone} onChange={(e) => f.setPhone(e.target.value)} className={inputClass}
+        value={f.phone} onFocus={() => onStart?.('phone')} onChange={(e) => f.setPhone(e.target.value)} className={inputClass}
         placeholder="z. B. 0175 8756463" aria-invalid={!!f.errors.phone}
         aria-describedby={f.errors.phone ? `${id}-phone-error` : undefined}
       />
@@ -156,7 +166,7 @@ const ContactFields: React.FC<{
       </label>
       <input
         id={`${id}-email`} name="email" type="email" inputMode="email" autoComplete="email"
-        value={f.email} onChange={(e) => f.setEmail(e.target.value)} className={inputClass}
+        value={f.email} onFocus={() => onStart?.('email')} onChange={(e) => f.setEmail(e.target.value)} className={inputClass}
         placeholder="deine@email.de" aria-invalid={!!f.errors.email}
         aria-describedby={f.errors.email ? `${id}-email-error` : undefined}
       />
@@ -167,7 +177,7 @@ const ContactFields: React.FC<{
       <label htmlFor={`${id}-class`} className="block text-sm font-medium text-white mb-1.5">Führerscheinklasse</label>
       <select
         id={`${id}-class`} name="license_class" value={licenseClass}
-        onChange={(e) => onLicenseClassChange(e.target.value)} className={`${inputClass} appearance-none`}
+        onChange={(e) => { onStart?.('license_class'); onLicenseClassChange(e.target.value); }} className={`${inputClass} appearance-none`}
       >
         {classOptions.map((opt) => (
           <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -183,7 +193,7 @@ const ContactFields: React.FC<{
         <div className="flex flex-wrap gap-2">
           {START_OPTIONS.map((opt) => (
             <button
-              key={opt} type="button" onClick={() => f.setStart(f.start === opt ? '' : opt)}
+              key={opt} type="button" onClick={() => { onStart?.('start_wish'); f.setStart(f.start === opt ? '' : opt); }}
               aria-pressed={f.start === opt}
               className={`px-4 py-2.5 rounded-full text-sm font-medium border transition-colors ${
                 f.start === opt
@@ -202,7 +212,7 @@ const ContactFields: React.FC<{
     <div className="flex items-start gap-2.5">
       <input
         id={`${id}-consent`} type="checkbox" checked={f.consent}
-        onChange={(e) => f.setConsent(e.target.checked)} className="mt-1 w-5 h-5 rounded accent-brand"
+        onChange={(e) => { onStart?.('consent'); f.setConsent(e.target.checked); }} className="mt-1 w-5 h-5 rounded accent-brand"
       />
       <label htmlFor={`${id}-consent`} className="text-xs text-white/80 leading-relaxed">
         {consentText}{' '}
@@ -267,8 +277,8 @@ const TextLink: React.FC<{ onClick: () => void; children: React.ReactNode }> = (
 
 const Shell = React.forwardRef<
   HTMLDivElement,
-  { id: string; title: string; flow: string[]; onsiteNote?: string; formVariant: SubmitVariant; children: React.ReactNode }
->(({ id, title, flow, onsiteNote, formVariant, children }, ref) => {
+  { id: string; title: string; flow: string[]; onsiteNote?: string; formVariant: SubmitVariant; formTest?: FormTestVariant; children: React.ReactNode }
+>(({ id, title, flow, onsiteNote, formVariant, formTest, children }, ref) => {
   const innerRef = useRef<HTMLDivElement | null>(null);
   const setRefs = (el: HTMLDivElement | null) => {
     innerRef.current = el;
@@ -282,7 +292,7 @@ const Shell = React.forwardRef<
     const o = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
-          phCapture('lead_form_viewed', { form_variant: formVariant });
+          phCapture('lead_form_viewed', { form_variant: formVariant, ...(formTest ? { form_test: formTest } : {}) });
           o.disconnect();
         }
       },
@@ -335,12 +345,22 @@ Shell.displayName = 'Shell';
 
 const ClassicLeadForm: React.FC<LeadFormProps & { formVariant: SubmitVariant }> = (props) => {
   const { id = 'lead-form', title = 'Dein Anmeldetermin im Weberpark', ctaLabel, source, classOptions, licenseClass,
-    onLicenseClassChange, whatsappText, trackingSource, onsiteNote, formVariant } = props;
+    onLicenseClassChange, whatsappText, trackingSource, onsiteNote, formVariant, formTest } = props;
   const navigate = useNavigate();
   const { toast } = useToast();
   const f = useLeadFields();
   const validate = useValidate();
   const [busy, setBusy] = useState(false);
+  const startedRef = useRef(false);
+
+  // Nur im A/B-Test: erste Eingabe melden
+  const markStarted = formTest
+    ? (field: string) => {
+        if (startedRef.current) return;
+        startedRef.current = true;
+        phCapture('lead_form_started', { form_variant: formVariant, form_test: formTest, first_field: field });
+      }
+    : undefined;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -352,13 +372,13 @@ const ClassicLeadForm: React.FC<LeadFormProps & { formVariant: SubmitVariant }> 
         phone: f.phone,
         ...(f.email.trim() ? { email: f.email.trim() } : {}),
         license_class: licenseClass,
-        source,
+        source: withFormTestSource(source, formTest),
         message: f.start ? `Besuchszeit: ${f.start}` : undefined,
         form_variant: formVariant,
         ...getAttribution(),
       });
       if (!res.ok) throw new Error(res.error || 'Submission failed');
-      trackSubmitted(source, formVariant, false);
+      trackSubmitted(source, formVariant, false, formTest);
       navigate('/danke', { state: { lead: true } });
     } catch {
       toast({ title: 'Fehler beim Senden', description: 'Bitte versuche es nochmal oder ruf uns direkt an.', variant: 'destructive' });
@@ -368,10 +388,10 @@ const ClassicLeadForm: React.FC<LeadFormProps & { formVariant: SubmitVariant }> 
   };
 
   return (
-    <Shell id={id} title={title} flow={FLOW_CLASSIC} onsiteNote={onsiteNote} formVariant={formVariant}>
+    <Shell id={id} title={title} flow={FLOW_CLASSIC} onsiteNote={onsiteNote} formVariant={formVariant} formTest={formTest}>
       <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
         <ContactFields id={id} f={f} classOptions={classOptions} licenseClass={licenseClass}
-          onLicenseClassChange={onLicenseClassChange} withStart consentText={CONSENT_DEFAULT} />
+          onLicenseClassChange={onLicenseClassChange} withStart consentText={CONSENT_DEFAULT} onStart={markStarted} />
         <SubmitButton busy={busy} label={ctaLabel} />
         <p className="text-center text-xs text-white/70">
           Kostenlos und unverbindlich, keine Vorkasse. Wir rufen dich innerhalb von 24 Stunden an.
@@ -645,7 +665,7 @@ class BookingBoundary extends React.Component<{ fallback: React.ReactNode; child
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-const LeadForm: React.FC<LeadFormProps> = ({ variant = 'classic', ...props }) => {
+const LeadForm: React.FC<LeadFormProps> = ({ variant = 'classic', formTest, ...props }) => {
   if (variant === 'booking') {
     return (
       <BookingBoundary fallback={<ClassicLeadForm {...props} formVariant="booking_fallback" />}>
@@ -653,7 +673,7 @@ const LeadForm: React.FC<LeadFormProps> = ({ variant = 'classic', ...props }) =>
       </BookingBoundary>
     );
   }
-  return <ClassicLeadForm {...props} formVariant="classic" />;
+  return <ClassicLeadForm {...props} formVariant="classic" formTest={formTest} />;
 };
 
 export default LeadForm;

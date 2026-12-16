@@ -1,4 +1,5 @@
 // Zentrales Conversion- & Attribution-Tracking (Google Ads / GA4)
+import { currentFormTest } from '@/lib/formTest';
 
 export const CONVERSION_LABELS = {
   LEAD: 'AW-17551238202/UhzpCN_gq6YbELrIirFB', // "Submit lead form" (primär)
@@ -94,11 +95,24 @@ export function fireConversion(sendTo: string): void {
   gtagEvent({ send_to: sendTo });
 }
 
+/** PostHog-Ereignis für Kontakt-Klicks (Formular-Test). Wirft nie. */
+function phContactClick(channel: 'whatsapp' | 'phone', source: string): void {
+  try {
+    const ph = (window as unknown as { posthog?: { capture?: (e: string, p: Record<string, unknown>) => void } }).posthog;
+    if (ph && typeof ph.capture === 'function') {
+      ph.capture('contact_click', { channel, source, form_test: currentFormTest(), page: window.location.pathname });
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
 export function trackPhoneClick(source: string): void {
   const w = window as unknown as { dataLayer?: unknown[] };
   w.dataLayer = w.dataLayer || [];
   w.dataLayer.push({ event: 'phone_click', phone_source: source });
   fireConversion(CONVERSION_LABELS.ANRUF_KLICK);
+  phContactClick('phone', source);
 }
 
 export function callPhone(number: string, source: string): void {
@@ -110,6 +124,7 @@ export function trackWhatsAppClick(source: string): void {
   (window as any).dataLayer = (window as any).dataLayer || [];
   (window as any).dataLayer.push({ event: 'whatsapp_click', whatsapp_source: source });
   fireConversion(CONVERSION_LABELS.WHATSAPP);
+  phContactClick('whatsapp', source);
 }
 
 export function openWhatsApp(url: string, source: string): void {

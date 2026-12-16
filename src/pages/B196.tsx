@@ -5,6 +5,7 @@ import LpSeo from '@/components/lp/LpSeo';
 import LpHeader from '@/components/lp/LpHeader';
 import LpHero from '@/components/lp/LpHero';
 import LeadForm from '@/components/lp/LeadForm';
+import LeadFormSeptember from '@/components/lp/LeadFormSeptember';
 import PriceBlock from '@/components/lp/PriceBlock';
 import SocialProof from '@/components/lp/SocialProof';
 import Steps from '@/components/lp/Steps';
@@ -18,6 +19,7 @@ import LpLegalBar from '@/components/lp/LpLegalBar';
 import Reveal from '@/components/lp/Reveal';
 import type { Faq, Review, Step } from '@/components/lp/constants';
 import { useFormVariant } from '@/lib/formVariant';
+import { useFormTest } from '@/lib/formTest';
 
 const FORM_ID = 'lead-form-b196';
 const HERO_ID = 'hero-b196';
@@ -112,6 +114,7 @@ const FAQS_BOOKING: Faq[] = FAQS.map((f) =>
 
 const B196 = () => {
   const variant = useFormVariant();
+  const formTest = useFormTest();
   const isBooking = variant === 'booking';
   const steps = isBooking ? STEPS_BOOKING : STEPS;
   const faqs = isBooking ? FAQS_BOOKING : FAQS;
@@ -150,20 +153,35 @@ const B196 = () => {
             chips={['Keine Prüfung nötig', 'In 2–3 Wochen fertig', 'Fester Komplettpreis']}
             reviews={REVIEWS}
           >
-            <LeadForm
-              id={FORM_ID}
-              variant={variant}
-              offerLine=""
-              offerTag=""
-              ctaLabel="Kostenlos beraten lassen"
-              source="landingpage-b196"
-              classOptions={CLASS_OPTIONS}
-              licenseClass={licenseClass}
-              onLicenseClassChange={setLicenseClass}
-              whatsappText={`Hallo, ich möchte einen Anmeldetermin für die B196-Schulung ausmachen (${formatOfferPrice(OFFER.b196Festpreis)} Festpreis). Wann kann ich vorbeikommen?`}
-              onsiteNote="Angemeldet wirst du beim Termin vor Ort."
-              trackingSource="landing-b196"
-            />
+            {formTest.variant === 'b' && variant !== 'booking' ? (
+              <LeadFormSeptember
+                id={FORM_ID}
+                ctaLabel="B196-Platz anfragen"
+                source="landingpage-b196"
+                classOptions={CLASS_OPTIONS}
+                licenseClass={licenseClass}
+                onLicenseClassChange={setLicenseClass}
+                whatsappText={`Hallo, ich möchte einen Anmeldetermin für die B196-Schulung ausmachen (${formatOfferPrice(OFFER.b196Festpreis)} Festpreis). Wann kann ich vorbeikommen?`}
+                trackingSource="landing-b196"
+                formTest={formTest.tracked}
+              />
+            ) : (
+              <LeadForm
+                id={FORM_ID}
+                variant={variant}
+                offerLine=""
+                offerTag=""
+                ctaLabel="Kostenlos beraten lassen"
+                source="landingpage-b196"
+                classOptions={CLASS_OPTIONS}
+                licenseClass={licenseClass}
+                onLicenseClassChange={setLicenseClass}
+                whatsappText={`Hallo, ich möchte einen Anmeldetermin für die B196-Schulung ausmachen (${formatOfferPrice(OFFER.b196Festpreis)} Festpreis). Wann kann ich vorbeikommen?`}
+                onsiteNote="Angemeldet wirst du beim Termin vor Ort."
+                trackingSource="landing-b196"
+                formTest={formTest.tracked}
+              />
+            )}
           </LpHero>
 
           {/* Voraussetzungs-Check */}

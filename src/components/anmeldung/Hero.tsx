@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ArrowDown, Info, MapPin } from 'lucide-react';
 import { ADDRESS_LINE } from '@/components/lp/constants';
 import OfferFlyer from '@/components/OfferFlyer';
 import flyerAsset from '@/assets/pkw-winter-flyer-2027.jpeg.asset.json';
+import LeadFormSeptember from '@/components/lp/LeadFormSeptember';
+import { useFormTest } from '@/lib/formTest';
 import BeratungForm from './BeratungForm';
-import { HERO_ID } from './content';
+import { CLASS_OPTIONS, FORM_ID, HERO_ID, LP_VERSION, SOURCE, TRACKING_SOURCE, WHATSAPP_TEXT } from './content';
 
 const flyerUrl = import.meta.env.DEV ? `https://abf-fahrschule.de${flyerAsset.url}` : flyerAsset.url;
 
@@ -13,6 +15,29 @@ const scrollTo = (id: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
   if (!el) return;
   e.preventDefault();
   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+/** Formular-Test (a = heutiges Formular, b = Formular vom 30.09.2026), Auswahl synchron beim ersten Rendern. */
+const HeroForm: React.FC = () => {
+  const { variant, tracked } = useFormTest();
+  const [licenseClass, setLicenseClass] = useState('b');
+  if (variant === 'b') {
+    return (
+      <LeadFormSeptember
+        id={FORM_ID}
+        ctaLabel="Platz sichern"
+        source={SOURCE}
+        classOptions={CLASS_OPTIONS}
+        licenseClass={licenseClass}
+        onLicenseClassChange={setLicenseClass}
+        whatsappText={WHATSAPP_TEXT}
+        trackingSource={TRACKING_SOURCE}
+        formTest={tracked}
+        lpVersion={LP_VERSION}
+      />
+    );
+  }
+  return <BeratungForm showRating formTest={tracked} />;
 };
 
 const Hero: React.FC = () => (
@@ -60,7 +85,7 @@ const Hero: React.FC = () => (
       </div>
 
       <div className="min-w-0">
-        <BeratungForm showRating />
+        <HeroForm />
       </div>
     </div>
   </section>

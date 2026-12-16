@@ -5,6 +5,7 @@ import { useToast } from '@/hooks/use-toast';
 import { leadSchema, postLead } from '@/components/lp/LeadForm';
 import { getAttribution, callPhone, openWhatsApp } from '@/lib/tracking';
 import { phCapture } from '@/lib/formVariant';
+import { withFormTestSource, type FormTestVariant } from '@/lib/formTest';
 import { GOOGLE_REVIEWS_URL, PHONE_RAW, RATING_VALUE, REVIEW_COUNT, WHATSAPP_BASE } from '@/components/lp/constants';
 import { Stars } from '@/components/lp/SocialProof';
 import { CLASS_OPTIONS, FORM_ID, LP_VERSION, SOURCE, START_OPTIONS, TRACKING_SOURCE, WHATSAPP_TEXT } from './content';
@@ -29,6 +30,8 @@ export interface BeratungFormProps {
   title?: string;
   intro?: string;
   showRating?: boolean;
+  /** Nur gesetzt, wenn der A/B-Test läuft: hängt Kennung an die Quelle und form_test an die Ereignisse. */
+  formTest?: FormTestVariant;
 }
 
 /**
@@ -49,11 +52,13 @@ const BeratungForm: React.FC<BeratungFormProps> = ({
   title = 'Lass dich beraten',
   intro = 'Wir rufen dich an, beantworten deine Fragen und rechnen dir deinen Preis aus. Ob du dich anmeldest, entscheidest du danach.',
   showRating = false,
+  formTest,
 }) => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const startedRef = useRef(false);
+  const testProps = formTest ? { form_test: formTest } : {};
 
   const [licenseClass, setLicenseClass] = useState(defaultClass);
   const [start, setStart] = useState('');
@@ -71,7 +76,7 @@ const BeratungForm: React.FC<BeratungFormProps> = ({
     const o = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
-          phCapture('lead_form_viewed', { form_variant: FORM_VARIANT, lp_version: lpVersion });
+          phCapture('lead_form_viewed', { form_variant: FORM_VARIANT, lp_version: lpVersion, ...testProps });
           o.disconnect();
         }
       },
@@ -79,12 +84,13 @@ const BeratungForm: React.FC<BeratungFormProps> = ({
     );
     o.observe(el);
     return () => o.disconnect();
-  }, [lpVersion]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lpVersion, formTest]);
 
   const markStarted = (field: string) => {
     if (startedRef.current) return;
     startedRef.current = true;
-    phCapture('lead_form_started', { form_variant: FORM_VARIANT, lp_version: lpVersion, first_field: field });
+    phCapture('lead_form_started', { form_variant: FORM_VARIANT, lp_version: lpVersion, first_field: field, ...testProps });
   };
 
   const validate = (): boolean => {
@@ -108,7 +114,7 @@ const BeratungForm: React.FC<BeratungFormProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) {
-      phCapture('lead_form_invalid', { form_variant: FORM_VARIANT, lp_version: lpVersion });
+      phCapture('lead_form_invalid', { form_variant: FORM_VARIANT, lp_version: lpVersion, ...testProps });
       return;
     }
     setBusy(true);
@@ -117,7 +123,7 @@ const BeratungForm: React.FC<BeratungFormProps> = ({
         name,
         phone,
         license_class: licenseClass,
-        source: source,
+        source: withFormTestSource(source, formTest),
         message: start ? `Startwunsch: ${start}` : undefined,
         form_variant: FORM_VARIANT,
         ...getAttribution(),
@@ -126,13 +132,14 @@ const BeratungForm: React.FC<BeratungFormProps> = ({
 
       const w = window as unknown as { dataLayer?: unknown[] };
       w.dataLayer = w.dataLayer || [];
-      w.dataLayer.push({ event: 'lead_submitted', form_type: source, form_variant: FORM_VARIANT, has_appointment: false });
+      w.dataLayer.push({ event: 'lead_submitted', form_type: source, form_variant: FORM_VARIANT, has_appointment: false, ...testProps });
       phCapture('lead_form_submitted', {
         form_variant: FORM_VARIANT,
         has_appointment: false,
         lp_version: lpVersion,
         start_wish: start || 'keine Angabe',
         license_class: licenseClass,
+        ...testProps,
       });
       navigate('/danke', { state: { lead: true } });
     } catch {

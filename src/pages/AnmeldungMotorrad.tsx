@@ -7,6 +7,7 @@ import LpHeader from '@/components/lp/LpHeader';
 import UrgencyBar from '@/components/lp/UrgencyBar';
 import LpHero from '@/components/lp/LpHero';
 import LeadForm from '@/components/lp/LeadForm';
+import LeadFormSeptember from '@/components/lp/LeadFormSeptember';
 import PriceBlock from '@/components/lp/PriceBlock';
 import SocialProof from '@/components/lp/SocialProof';
 import Steps from '@/components/lp/Steps';
@@ -20,6 +21,7 @@ import LpLegalBar from '@/components/lp/LpLegalBar';
 import Reveal from '@/components/lp/Reveal';
 import type { Faq, Review, Step } from '@/components/lp/constants';
 import { useFormVariant } from '@/lib/formVariant';
+import { useFormTest } from '@/lib/formTest';
 import { PRICES_A } from '@/data/prices';
 
 const FORM_ID = 'lead-form-motorrad';
@@ -148,6 +150,7 @@ const FAQS_BOOKING: Faq[] = FAQS.map((f) =>
 
 const AnmeldungMotorrad = () => {
   const variant = useFormVariant();
+  const formTest = useFormTest();
   const isBooking = variant === 'booking';
   const steps = isBooking ? STEPS_BOOKING : STEPS;
   const faqs = isBooking ? FAQS_BOOKING : FAQS;
@@ -190,18 +193,33 @@ const AnmeldungMotorrad = () => {
             directContact={{ whatsappText, trackingSource: 'landing-motorrad' }}
             reviews={REVIEWS}
           >
-            <LeadForm
-              id={FORM_ID}
-              variant={variant}
-              ctaLabel="Kostenlos beraten lassen"
-              source="landingpage-motorrad"
-              classOptions={CLASS_OPTIONS}
-              licenseClass={licenseClass}
-              onLicenseClassChange={setLicenseClass}
-              whatsappText={whatsappText}
-              onsiteNote={`Angemeldet wirst du beim Termin vor Ort. ${OFFER_COPY.motorradOnsite}`}
-              trackingSource="landing-motorrad"
-            />
+            {formTest.variant === 'b' && variant !== 'booking' ? (
+              <LeadFormSeptember
+                id={FORM_ID}
+                ctaLabel="Motorrad-Platz sichern"
+                source="landingpage-motorrad"
+                classOptions={CLASS_OPTIONS}
+                licenseClass={licenseClass}
+                onLicenseClassChange={setLicenseClass}
+                whatsappText={whatsappText}
+                trackingSource="landing-motorrad"
+                formTest={formTest.tracked}
+              />
+            ) : (
+              <LeadForm
+                id={FORM_ID}
+                variant={variant}
+                ctaLabel="Kostenlos beraten lassen"
+                source="landingpage-motorrad"
+                classOptions={CLASS_OPTIONS}
+                licenseClass={licenseClass}
+                onLicenseClassChange={setLicenseClass}
+                whatsappText={whatsappText}
+                onsiteNote={`Angemeldet wirst du beim Termin vor Ort. ${OFFER_COPY.motorradOnsite}`}
+                trackingSource="landing-motorrad"
+                formTest={formTest.tracked}
+              />
+            )}
           </LpHero>
 
           <Steps steps={steps} />

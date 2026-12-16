@@ -344,7 +344,7 @@ const LeadFormSeptember: React.FC<LeadFormSeptemberProps> = ({
           )}
         </button>
         <p className="text-center text-xs text-white/70">
-          Kostenlos &amp; unverbindlich. Keine Vorkasse.
+          Kostenlos &amp; unverbindlich.
         </p>
 
         <div className="grid grid-cols-2 gap-3 pt-1">

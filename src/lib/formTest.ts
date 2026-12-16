@@ -85,10 +85,21 @@ export function isFormTestActive(): boolean {
   return FORM_TEST_MODE === 'ab';
 }
 
-/** Aktuelle Variante ohne Seiteneffekt, für tracking.ts. undefined, wenn kein Test läuft oder noch nichts feststeht. */
+/**
+ * Variante, die in Quelle und Ereignissen gezählt wird.
+ * Vorschau-Aufrufe über ?formvariant=a|b zählen nie als Testteilnehmer.
+ */
+export function countedVariant(
+  resolved: { variant: FormTestVariant; forced: boolean } | null | undefined,
+  mode: 'ab' | 'a' | 'b' = FORM_TEST_MODE,
+): FormTestVariant | undefined {
+  if (mode !== 'ab' || !resolved || resolved.forced) return undefined;
+  return resolved.variant;
+}
+
+/** Aktuelle gezählte Variante ohne Seiteneffekt, für tracking.ts. undefined ohne Test, bei Vorschau oder solange nichts feststeht. */
 export function currentFormTest(): FormTestVariant | undefined {
-  if (!isFormTestActive()) return undefined;
-  return peek()?.variant;
+  return countedVariant(peek());
 }
 
 /** Quelle mit Test-Kennung, nur wenn der Test läuft. Beispiel: landingpage-pkw-ab-b */
@@ -111,9 +122,11 @@ function capture(event: string, props: Record<string, unknown>): void {
 export function useFormTest(): { variant: FormTestVariant; forced: boolean; tracked: FormTestVariant | undefined } {
   const [resolved] = useState<Resolved>(() => resolveFormTest());
   useEffect(() => {
-    if (!isFormTestActive() && !resolved.forced) return;
-    capture('form_test_assigned', { form_test: resolved.variant, form_test_forced: resolved.forced });
+    // Vorschau-Aufrufe (?formvariant=) melden keine Zuteilung
+    const counted = countedVariant(resolved);
+    if (!counted) return;
+    capture('form_test_assigned', { form_test: counted });
   }, [resolved]);
-  // tracked: nur gesetzt, wenn der Test läuft. Daran hängen Quelle und Ereignisse der Formulare.
-  return { ...resolved, tracked: isFormTestActive() ? resolved.variant : undefined };
+  // tracked: nur gesetzt, wenn der Test läuft und die Variante zufällig zugeteilt wurde. Daran hängen Quelle und Ereignisse der Formulare.
+  return { ...resolved, tracked: countedVariant(resolved) };
 }

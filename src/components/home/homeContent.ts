@@ -120,8 +120,8 @@ export const HOME_FAQS: Faq[] = [
       'Ja. Im Beratungsgespräch schauen wir gemeinsam, was du schon geschafft hast und wie es bei uns für dich weitergeht.',
   },
   {
-    question: 'Muss ich vorab etwas zahlen?',
-    answer: 'Nein. Die Beratung kostet nichts, und auch bei der Anmeldung gibt es keine Vorkasse.',
+    question: 'Kostet die Beratung etwas?',
+    answer: 'Nein. Die Beratung ist kostenlos und unverbindlich. Was dein Führerschein kostet, besprechen wir dabei offen mit dir.',
   },
   {
     question: 'Wann habt ihr geöffnet und wo finde ich euch?',

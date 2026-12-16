@@ -6,3 +6,4 @@
 - [x] Direkte Kontaktbuttons auf beiden Landingpages ergänzen; 390-px-Ansicht ohne Überlauf, gleiche Klick-/Conversion-Ereignisse und WhatsApp-Vortexte bestätigt.
 - [x] Kleine Google-Bewertungs-Zeile direkt unter dem Formular: drei Anmeldeseiten + Startseite; 390-px- und Desktop-Ansicht ohne Überlauf geprüft.
 - [x] /anmeldung: neuen Flyer im oberen Bereich und Kostenbereich einsetzen, zwei Kostenpunkte und Vorkasse-Hinweise entfernen; mobil geprüft.
+- [x] A/B-Test aufräumen: restliche Vorkasse-Texte entfernt, Vorschau-Aufrufe (?formvariant=) zählen nicht mit; Regeltest ergänzt.

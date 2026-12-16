@@ -329,7 +329,7 @@ const Reform = () => {
                   Lieber erst einmal reden?
                 </h2>
                 <p className="mt-3 text-[17px] leading-relaxed text-white/85">
-                  Lass dich kostenlos und unverbindlich beraten. Vorkasse gibt es nicht. Du findest uns im Weberpark,
+                  Lass dich kostenlos und unverbindlich beraten. Du findest uns im Weberpark,
                   Tuchmacherstraße 45b, 14482 Potsdam-Babelsberg.
                 </p>
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">

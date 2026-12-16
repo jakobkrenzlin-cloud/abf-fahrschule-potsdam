@@ -394,7 +394,7 @@ const ClassicLeadForm: React.FC<LeadFormProps & { formVariant: SubmitVariant }> 
           onLicenseClassChange={onLicenseClassChange} withStart consentText={CONSENT_DEFAULT} onStart={markStarted} />
         <SubmitButton busy={busy} label={ctaLabel} />
         <p className="text-center text-xs text-white/70">
-          Kostenlos und unverbindlich, keine Vorkasse. Wir rufen dich innerhalb von 24 Stunden an.
+          Kostenlos und unverbindlich. Wir rufen dich innerhalb von 24 Stunden an.
         </p>
         <DirectContact whatsappText={whatsappText} trackingSource={trackingSource} />
       </form>
@@ -642,7 +642,7 @@ const BookingLeadForm: React.FC<LeadFormProps> = (props) => {
           <p className="text-center text-xs text-white/70">
             {step === 'details'
               ? 'Kostenlos und unverbindlich. Verschieben oder absagen geht jederzeit per WhatsApp.'
-              : 'Kostenlos und unverbindlich, keine Vorkasse.'}
+              : 'Kostenlos und unverbindlich.'}
           </p>
 
           <TextLink onClick={() => setStep('pick')}>

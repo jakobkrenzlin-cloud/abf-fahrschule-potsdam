@@ -12,7 +12,7 @@ const scrollToId = (id: string) => document.getElementById(id)?.scrollIntoView({
 
 const FACTS = [
   { icon: BookOpen, text: 'Theorie in einer Woche' },
-  { icon: ShieldCheck, text: 'Keine Vorkasse' },
+  { icon: ShieldCheck, text: 'Beratung kostenlos' },
   { icon: Clock, text: 'Büro Mo–Fr 12–18 Uhr' },
 ];
 
